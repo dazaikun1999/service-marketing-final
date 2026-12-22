@@ -130,7 +130,7 @@ export function ChaptersMenuView({
 
       {/* 2x4 Grid of Rounded-3xl Pastel Chapter Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {visibleChapters.map((ch) => {
+        {visibleChapters.map((ch, idx) => {
           const tableCount = ch.sections.reduce(
             (sum, sec) => sum + sec.blocks.filter((b) => b.type === 'table').length,
             0
@@ -139,66 +139,71 @@ export function ChaptersMenuView({
           const pct = ch.sections.length > 0 ? Math.round((masteredCount / ch.sections.length) * 100) : 0;
 
           return (
-            <button
-              key={ch.id}
-              type="button"
-              onClick={() => onOpenChapter(ch.id)}
-              className="group text-left rounded-3xl p-5 flex flex-col justify-between min-h-[258px] cursor-pointer transition-all duration-200 hover:-translate-y-1.5 hover:shadow-lg active:scale-[0.985] border border-black/[0.04] dark:border-white/[0.08]"
-              style={{ backgroundColor: isDark ? ch.palette.dark : ch.palette.card }}
+            <div
+              key={`${selectedFilter}-${ch.id}`}
+              className="card-slide-up flex"
+              style={{ animationDelay: `${idx * 65}ms` }}
             >
-              <div>
-                {/* Floating white pill tags */}
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <div className="inline-flex items-center gap-2">
-                    <span className="w-8 h-8 rounded-xl bg-white dark:bg-[#14161C]/80 flex items-center justify-center text-[#141413] dark:text-[#F3EFE9] shrink-0 shadow-xs">
-                      <ChapterIcon name={ch.iconName} className="w-4 h-4" />
-                    </span>
-                    <span className="text-[11.5px] font-semibold px-2.5 py-1 rounded-full bg-white/85 dark:bg-[#14161C]/70 text-[#141413] dark:text-[#F3EFE9] whitespace-nowrap">
-                      {ch.numberLabel}
+              <button
+                type="button"
+                onClick={() => onOpenChapter(ch.id)}
+                className="group w-full text-left rounded-3xl p-5 flex flex-col justify-between min-h-[258px] cursor-pointer transition-all duration-200 hover:-translate-y-1.5 hover:shadow-lg active:scale-[0.985] border border-black/[0.04] dark:border-white/[0.08]"
+                style={{ backgroundColor: isDark ? ch.palette.dark : ch.palette.card }}
+              >
+                <div>
+                  {/* Floating white pill tags */}
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="inline-flex items-center gap-2">
+                      <span className="w-8 h-8 rounded-xl bg-white dark:bg-[#14161C]/80 flex items-center justify-center text-[#141413] dark:text-[#F3EFE9] shrink-0 shadow-xs">
+                        <ChapterIcon name={ch.iconName} className="w-4 h-4" />
+                      </span>
+                      <span className="text-[11.5px] font-semibold px-2.5 py-1 rounded-full bg-white/85 dark:bg-[#14161C]/70 text-[#141413] dark:text-[#F3EFE9] whitespace-nowrap">
+                        {ch.numberLabel}
+                      </span>
+                    </div>
+
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#14161C]/75 text-[#141413] dark:text-[#F3EFE9] tabular-nums whitespace-nowrap shrink-0">
+                      <Star className="w-3 h-3 fill-[#E89B2D] text-[#E89B2D]" />
+                      {tableCount > 0 ? `${tableCount} Tables` : `${pct}%`}
                     </span>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#14161C]/75 text-[#141413] dark:text-[#F3EFE9] tabular-nums whitespace-nowrap shrink-0">
-                    <Star className="w-3 h-3 fill-[#E89B2D] text-[#E89B2D]" />
-                    {tableCount > 0 ? `${tableCount} Tables` : `${pct}%`}
-                  </span>
+                  {/* Title */}
+                  <h3 className="font-display font-bold text-[16.5px] leading-[1.28] tracking-[-0.015em] text-[#141413] dark:text-[#F3EFE9] mb-2 line-clamp-3">
+                    {ch.title}
+                  </h3>
+
+                  {/* Summary */}
+                  <p className="text-[12.5px] leading-[1.52] text-[#35322E] dark:text-[#D9D3CA] line-clamp-3">
+                    {ch.summary}
+                  </p>
                 </div>
 
-                {/* Title */}
-                <h3 className="font-display font-bold text-[16.5px] leading-[1.28] tracking-[-0.015em] text-[#141413] dark:text-[#F3EFE9] mb-2 line-clamp-3">
-                  {ch.title}
-                </h3>
+                {/* Footer stats & progress */}
+                <div className="mt-5 pt-3 border-t border-black/[0.08] dark:border-white/[0.12]">
+                  <div className="flex items-center justify-between text-[11.5px] font-medium text-[#35322E] dark:text-[#D9D3CA] tabular-nums mb-2">
+                    <span>
+                      {ch.isStub ? 'Queued for next update' : `${ch.sections.length} sections · ${tableCount} tables`}
+                    </span>
+                    <span className="font-semibold text-[#141413] dark:text-[#F3EFE9]">
+                      {pct}%
+                    </span>
+                  </div>
 
-                {/* Summary */}
-                <p className="text-[12.5px] leading-[1.52] text-[#35322E] dark:text-[#D9D3CA] line-clamp-3">
-                  {ch.summary}
-                </p>
-              </div>
+                  <div className="w-full h-1.5 rounded-full bg-white/70 dark:bg-black/30 overflow-hidden mb-3">
+                    <div
+                      className="h-full rounded-full bg-[#141413] dark:bg-[#F3EFE9] transition-all duration-300"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
 
-              {/* Footer stats & progress */}
-              <div className="mt-5 pt-3 border-t border-black/[0.08] dark:border-white/[0.12]">
-                <div className="flex items-center justify-between text-[11.5px] font-medium text-[#35322E] dark:text-[#D9D3CA] tabular-nums mb-2">
-                  <span>
-                    {ch.isStub ? 'Queued for next update' : `${ch.sections.length} sections · ${tableCount} tables`}
-                  </span>
-                  <span className="font-semibold text-[#141413] dark:text-[#F3EFE9]">
-                    {pct}%
-                  </span>
+                  <div className="flex items-center justify-between text-[12.5px] font-bold text-[#141413] dark:text-[#F3EFE9]">
+                    <span>{ch.isStub ? 'Preview Chapter' : 'Open Chapter'}</span>
+                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  </div>
                 </div>
-
-                <div className="w-full h-1.5 rounded-full bg-white/70 dark:bg-black/30 overflow-hidden mb-3">
-                  <div
-                    className="h-full rounded-full bg-[#141413] dark:bg-[#F3EFE9] transition-all duration-300"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between text-[12.5px] font-bold text-[#141413] dark:text-[#F3EFE9]">
-                  <span>{ch.isStub ? 'Preview Chapter' : 'Open Chapter'}</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </div>
-              </div>
-            </button>
+              </button>
+            </div>
           );
         })}
       </div>
