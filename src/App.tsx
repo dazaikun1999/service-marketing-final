@@ -11,6 +11,13 @@ import {
   Trash2,
   CheckCircle2,
   RotateCcw,
+  BookOpen,
+  Home,
+  Compass,
+  LayoutGrid,
+  GraduationCap,
+  Printer,
+  Settings,
 } from 'lucide-react';
 import { chapters, getAllTables } from './data';
 import type {
@@ -338,23 +345,44 @@ export default function App() {
             Study Guide
           </button>
 
-          <button
-            type="button"
-            onClick={handleToggleTheme}
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="w-11 h-11 rounded-full bg-white dark:bg-[#1B1F27] border border-black/[0.08] dark:border-white/[0.12] text-[#141413] dark:text-[#F3EFE9] flex items-center justify-center cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-lg active:scale-95 shrink-0"
-          >
-            {isDark ? (
-              <Sun className="w-[18px] h-[18px]" strokeWidth={2} />
-            ) : (
-              <Moon className="w-[18px] h-[18px]" strokeWidth={2} />
-            )}
-          </button>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setPrintOpen(false);
+                setSettingsOpen(true);
+              }}
+              title="Settings & Reset Progress"
+              aria-label="Settings & Reset Progress"
+              aria-pressed={settingsOpen}
+              className={[
+                'lg:hidden w-10 h-10 rounded-full border flex items-center justify-center cursor-pointer transition-all duration-200 active:scale-95 shrink-0',
+                settingsOpen
+                  ? 'bg-[#141413] text-white border-[#141413] dark:bg-[#F3EFE9] dark:text-[#141413] dark:border-[#F3EFE9] shadow-sm'
+                  : 'bg-white dark:bg-[#1B1F27] border-black/[0.08] dark:border-white/[0.12] text-[#141413] dark:text-[#F3EFE9] hover:shadow-md',
+              ].join(' ')}
+            >
+              <Settings className="w-[18px] h-[18px]" strokeWidth={1.9} />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleTheme}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-white dark:bg-[#1B1F27] border border-black/[0.08] dark:border-white/[0.12] text-[#141413] dark:text-[#F3EFE9] flex items-center justify-center cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-lg active:scale-95 shrink-0"
+            >
+              {isDark ? (
+                <Sun className="w-[18px] h-[18px]" strokeWidth={2} />
+              ) : (
+                <Moon className="w-[18px] h-[18px]" strokeWidth={2} />
+              )}
+            </button>
+          </div>
         </header>
 
         {/* Centered Workspace Container */}
-        <main className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10 pb-20">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10 pb-24 lg:pb-8">
           {/* VIEW 1: HOMEPAGE 4x2 PASTEL CHAPTER MENU */}
           {activeView === 'home' && (
             <ChaptersMenuView
@@ -891,11 +919,97 @@ export default function App() {
         </div>
       )}
 
+      {/* Fixed Mobile Bottom Navigation Dock (< lg) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#F2EDE6]/95 dark:bg-[#181B22]/95 backdrop-blur-md border-t border-black/[0.06] dark:border-white/[0.08] px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="flex items-center justify-around gap-1 max-w-lg mx-auto overflow-x-auto scrollbar-subtle">
+          {[
+            {
+              key: 'reader',
+              label: 'Study Reader',
+              active: !printOpen && !settingsOpen && activeView === 'reader',
+              onClick: () => handleSelectView('reader'),
+              icon: <BookOpen className="w-[19px] h-[19px]" strokeWidth={1.9} />,
+            },
+            {
+              key: 'home',
+              label: 'Chapters Homepage',
+              active: !printOpen && !settingsOpen && activeView === 'home',
+              onClick: () => handleSelectView('home'),
+              icon: <Home className="w-[19px] h-[19px]" strokeWidth={1.9} />,
+            },
+            {
+              key: 'frameworks',
+              label: 'Interactive Frameworks Studio',
+              active: !printOpen && !settingsOpen && activeView === 'frameworks',
+              onClick: () => handleSelectView('frameworks'),
+              icon: <Compass className="w-[19px] h-[19px]" strokeWidth={1.9} />,
+            },
+            {
+              key: 'tables',
+              label: 'Exam Tables Hub',
+              active: !printOpen && !settingsOpen && activeView === 'tables',
+              onClick: () => handleSelectView('tables'),
+              icon: <LayoutGrid className="w-[19px] h-[19px]" strokeWidth={1.9} />,
+            },
+            {
+              key: 'exam',
+              label: 'Flashcards & Graded Quiz',
+              active: !printOpen && !settingsOpen && activeView === 'exam',
+              onClick: () => handleSelectView('exam'),
+              icon: <GraduationCap className="w-[19px] h-[19px]" strokeWidth={1.9} />,
+            },
+            {
+              key: 'bookmarks',
+              label: 'Saved Bookmarks',
+              active: !printOpen && !settingsOpen && activeView === 'bookmarks',
+              onClick: () => handleSelectView('bookmarks'),
+              icon: <Bookmark className="w-[19px] h-[19px]" strokeWidth={1.9} />,
+              badge: bookmarks.length,
+            },
+            {
+              key: 'print',
+              label: 'Print & Export Study Sheet',
+              active: printOpen,
+              onClick: () => {
+                setSettingsOpen(false);
+                setPrintOpen(true);
+              },
+              icon: <Printer className="w-[19px] h-[19px]" strokeWidth={1.9} />,
+            },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={item.onClick}
+              title={item.label}
+              aria-label={item.label}
+              aria-pressed={item.active}
+              className={[
+                'relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-all duration-150 active:scale-95',
+                item.active
+                  ? 'bg-[#141413] text-white dark:bg-[#F3EFE9] dark:text-[#141413] shadow-sm'
+                  : 'text-[#5C5852] dark:text-[#B0AAA2] hover:bg-white/70 dark:hover:bg-[#232833]',
+              ].join(' ')}
+            >
+              {item.icon}
+              {typeof item.badge === 'number' && item.badge > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#C45B5E] text-white text-[9.5px] font-semibold tabular-nums flex items-center justify-center leading-none shadow-sm">
+                  {item.badge > 99 ? '99+' : item.badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </nav>
+
       {/* Toast Notification */}
       {toastMsg && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] max-w-md px-5 py-3 rounded-full bg-[#141413] dark:bg-[#F3EFE9] text-white dark:text-[#141413] text-xs font-semibold shadow-xl flex items-center gap-2"
+          className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] max-w-md px-5 py-3 rounded-full bg-[#141413] dark:bg-[#F3EFE9] text-white dark:text-[#141413] text-xs font-semibold shadow-xl flex items-center gap-2"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastMsg}</span>
