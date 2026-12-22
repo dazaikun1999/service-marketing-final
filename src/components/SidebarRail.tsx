@@ -75,7 +75,7 @@ export function SidebarRail({
   return (
     <aside
       aria-label="Primary navigation"
-      className="no-print sticky top-0 h-screen w-[68px] shrink-0 bg-[#F2EDE6] dark:bg-[#181B22] border-r border-black/[0.06] dark:border-white/[0.08] flex flex-col items-center justify-between py-5 z-30"
+      className="no-print sticky top-0 h-screen w-[68px] shrink-0 bg-[#F2EDE6] dark:bg-[#181B22] border-r border-black/[0.06] dark:border-white/[0.08] hidden lg:flex flex-col items-center justify-between py-5 z-30"
     >
       {/* Top Group: Study Reader & Printer */}
       <div className="flex flex-col items-center gap-3">
